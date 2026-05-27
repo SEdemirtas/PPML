@@ -7,6 +7,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.naive_bayes import GaussianNB
 from sklearn.metrics import accuracy_score
 
 def create_synthetic_data(filepath, n_samples=500, n_features=4):
@@ -38,6 +40,25 @@ def export_data(X, filepath):
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
     np.savetxt(filepath, X, delimiter=",", fmt="%.6f")
     print(f"[Python] Test verisi dışa aktarıldı: {filepath}")
+
+def export_knn_data(X, y, filepath):
+    """KNN için eğitim verisini C++ motoruna aktarır."""
+    os.makedirs(os.path.dirname(filepath), exist_ok=True)
+    df = pd.DataFrame(X)
+    df['label'] = y
+    df.to_csv(filepath, index=False, header=False)
+    print(f"[Python] KNN eğitim verisi dışa aktarıldı: {filepath}")
+
+def export_nb_weights(model, filepath):
+    """NB parametrelerini C++ motoruna aktarır."""
+    os.makedirs(os.path.dirname(filepath), exist_ok=True)
+    with open(filepath, 'w') as f:
+        f.write(",".join(map(str, np.log(model.class_prior_))) + "\n")
+        for i in range(len(model.classes_)):
+            f.write(",".join(map(str, model.theta_[i])) + "\n")
+        for i in range(len(model.classes_)):
+            f.write(",".join(map(str, model.var_[i])) + "\n")
+    print(f"[Python] NB ağırlıkları dışa aktarıldı: {filepath}")
 
 def run_seal_inference(algo, weights_path, data_path, output_path):
     """C++ ile yazılmış SEAL tabanlı şifreli çıkarım motorunu çalıştırır."""
@@ -88,6 +109,9 @@ def evaluate_predictions(y_true, predictions_file, algo):
     elif algo == 'svm':
         # SVM skorları hiperdüzleme olan uzaklıktır (negatif veya pozitif)
         y_pred = (scores > 0.0).astype(int)
+    elif algo in ['knn', 'nb']:
+        # KNN ve NB doğrudan sınıf tahmini döndürür
+        y_pred = scores.astype(int)
     
     acc = accuracy_score(y_true, y_pred)
     print(f"[Sonuç] {algo.upper()} Şifreli Çıkarım Doğruluğu: %{acc*100:.2f}")
@@ -147,6 +171,36 @@ def main():
     success = run_seal_inference("svm", svm_weights_path, test_data_path, svm_output_path)
     if success:
         evaluate_predictions(y_test, svm_output_path, "svm")
+        
+    # ---------------------------------------------------------
+    # K-Nearest Neighbors (KNN)
+    # ---------------------------------------------------------
+    print("\n[Python] KNN eğitiliyor...")
+    knn_model = KNeighborsClassifier(n_neighbors=5)
+    knn_model.fit(X_train, y_train)
+    
+    knn_weights_path = "transfer_data/knn_weights.csv"
+    export_knn_data(X_train, y_train, knn_weights_path)
+    
+    knn_output_path = "transfer_data/knn_predictions.csv"
+    success = run_seal_inference("knn", knn_weights_path, test_data_path, knn_output_path)
+    if success:
+        evaluate_predictions(y_test, knn_output_path, "knn")
+        
+    # ---------------------------------------------------------
+    # Naive Bayes (Gaussian NB)
+    # ---------------------------------------------------------
+    print("\n[Python] Gaussian Naive Bayes eğitiliyor...")
+    nb_model = GaussianNB(var_smoothing=1e-8)
+    nb_model.fit(X_train, y_train)
+    
+    nb_weights_path = "transfer_data/nb_weights.csv"
+    export_nb_weights(nb_model, nb_weights_path)
+    
+    nb_output_path = "transfer_data/nb_predictions.csv"
+    success = run_seal_inference("nb", nb_weights_path, test_data_path, nb_output_path)
+    if success:
+        evaluate_predictions(y_test, nb_output_path, "nb")
         
     print("\n[Python] Tüm işlemler tamamlandı!")
 

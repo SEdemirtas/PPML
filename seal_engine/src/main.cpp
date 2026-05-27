@@ -1,7 +1,8 @@
 #include "seal_context_manager.h"
 #include "encrypted_lr.h"
 #include "encrypted_svm.h"
-
+#include "encrypted_knn.h"
+#include "encrypted_nb.h"
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -60,7 +61,7 @@ int main(int argc, char* argv[]) {
     }
 
     if (algo.empty() || weights_path.empty() || data_path.empty()) {
-        cerr << "Usage: seal_engine --algo <lr|svm> --weights <w.csv> --data <d.csv> [--output <out.csv>]\n";
+        cerr << "Usage: seal_engine --algo <lr|svm|knn|nb> --weights <w.csv> --data <d.csv> [--output <out.csv>]\n";
         return 1;
     }
 
@@ -87,6 +88,18 @@ int main(int argc, char* argv[]) {
             esvm.load_model_from_csv(weights_path);
             cout << "[C++ SEAL] Running Encrypted SVM inference...\n";
             scores = esvm.predict_batch(test_data);
+        } 
+        else if (algo == "knn") {
+            EncryptedKNN eknn(ctx, 5, 1);
+            eknn.load_model_from_csv(weights_path);
+            cout << "[C++ SEAL] Running Encrypted KNN inference...\n";
+            scores = eknn.predict_batch(test_data);
+        }
+        else if (algo == "nb") {
+            EncryptedNB enb(ctx, 1);
+            enb.load_model_from_csv(weights_path);
+            cout << "[C++ SEAL] Running Encrypted NB inference...\n";
+            scores = enb.predict_batch(test_data);
         } 
         else {
             cerr << "Unknown algorithm: " << algo << "\n";

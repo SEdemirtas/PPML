@@ -13,6 +13,8 @@ set(SOURCES
     src/secure_ops/seal_context_manager.cpp
     src/classifiers/encrypted_lr.cpp
     src/classifiers/encrypted_svm.cpp
+    src/classifiers/encrypted_knn.cpp
+    src/classifiers/encrypted_nb.cpp
 )
 
 add_executable(${PROJECT_NAME} ${SOURCES})
