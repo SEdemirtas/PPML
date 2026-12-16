@@ -1,0 +1,29 @@
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# C++ and CMake
+seal_engine/build/
+CMakeCache.txt
+CMakeFiles/
+*.o
+*.obj
+*.out
+
+# IDE
+.vscode/
+.idea/
+
+# Generated data
+transfer_data/
+
+# Logs
+*.log
