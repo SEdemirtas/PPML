@@ -1,76 +1,142 @@
-# PPML Hybrid Architecture: Privacy-Preserving Machine Learning
 
-Bu proje, **Makine Öğrenmesi (Python)** ve **Tam Homomorfik Şifreleme (C++ & Microsoft SEAL)** teknolojilerini bir araya getiren hibrit bir mimari sunar. Veri sahiplerinin gizliliğini koruyarak makine öğrenmesi modelleriyle tahmin (inference) yapılabilmesini sağlayan uçtan uca (end-to-end) bir çerçevedir (framework).
+# Privacy-Preserving Machine Learning (PPML)
 
-**Geliştirici / Yazar:** Ömer Demirtaş
+A research-oriented prototype combining Python-based machine learning with a C++ homomorphic encryption engine using Microsoft SEAL and the CKKS encryption scheme.
 
-## 📌 Projenin Amacı ve Mimari
+## Research Background
 
-Günümüzde veri gizliliği giderek daha fazla önem kazanmaktadır. Bu projenin temel amacı, makine öğrenmesi modellerini kullanırken kullanıcı verilerinin asla açık metin (plaintext) olarak açığa çıkmamasını sağlamaktır.
+This project was developed as part of our collaborative undergraduate graduation thesis, **Privacy-Preserving Machine Learning and Its Applications in Cybersecurity (2026)**, at Istanbul Sabahattin Zaim University.
 
-Mimarimiz iki temel bileşenden oluşur:
-1. **Python (Eğitim ve Orkestrasyon):** Veri işleme, model eğitimi (Logistic Regression, SVM) ve genel akışın yönetimi `scikit-learn` kullanılarak Python'da yapılır. Eğitilen modellerin ağırlıkları (weights) C++ tarafına aktarılır.
-2. **C++ (Şifreli Çıkarım - Inference):** Kullanıcı verileri şifrelenir ve C++ ile yazılmış yüksek performanslı çıkarım motoruna gönderilir. Motor, Microsoft SEAL (Simple Encrypted Arithmetic Library) kullanarak doğrudan **şifreli veriler üzerinde** (CKKS şemasıyla) tahminleme işlemlerini gerçekleştirir.
+- **Research Team:** Ömer Demirtaş and Taha İslam Güven
+- **Academic Advisor:** Dr. Artrim Kjamilji
+- **Repository Author:** Ömer Demirtaş
 
-Bu sayede, "Eğitim" tarafı Python'un sunduğu kolaylıklardan faydalanırken, "Şifreli İşlem" tarafı C++ ve Microsoft SEAL'in sunduğu yüksek performans ve güvenlikten faydalanır.
+This repository contains my individual implementation developed as part of our collaborative graduation research.
 
-## 🚀 Başlarken (Kurulum ve Çalıştırma)
+## Research Objectives
 
-Projeyi GitHub'dan indirdikten sonra, kendi bilgisayarınızda çalıştırmak için aşağıdaki adımları izleyebilirsiniz.
+- Enable machine learning inference over encrypted data.
+- Investigate homomorphic encryption for privacy-preserving computation.
+- Integrate Python-based model training with C++ cryptographic operations.
+- Evaluate classification accuracy and computational performance.
+- Explore privacy-preserving applications in cybersecurity.
 
-### 1. Gereksinimler
+## System Architecture
 
-- **Python 3.8+** (pandas, numpy, scikit-learn kütüphaneleri)
-- **C++17 destekli bir derleyici** (g++, clang++)
-- **CMake** (3.14 veya üzeri)
-- **Microsoft SEAL** (Projenin C++ kısmı Microsoft SEAL 4.1 sürümünü kullanacak şekilde optimize edilmiştir)
-
-### 2. C++ Şifreli Çıkarım Motorunun Derlenmesi
-
-Python kodu C++ motorunu çağıracağı için öncelikle C++ projesini derlemeniz gerekmektedir. Proje kök dizininde bir terminal açın ve sırasıyla şu komutları çalıştırın:
-
-```bash
-cd seal_engine
-mkdir build
-cd build
-cmake ..
-make -j4
+```mermaid
+flowchart TD
+    A[Dataset] --> B[Python Data Preprocessing]
+    B --> C[Machine Learning Training]
+    C --> D[Model Parameters]
+    B --> E[Test Data]
+    D --> F[C++ Microsoft SEAL Engine]
+    E --> G[CKKS Encryption]
+    G --> F
+    F --> H[Homomorphic Computation]
+    H --> I[Decryption and Classification]
+    I --> J[Performance Evaluation]
 ```
 
-Bu işlem sonucunda `seal_engine/build/` klasörü içinde `seal_inference` isimli çalıştırılabilir dosya oluşturulacaktır.
+## Implemented Algorithms
 
-### 3. Sistemin Çalıştırılması
+| Algorithm | Framework |
+|---|---|
+| Logistic Regression | Microsoft SEAL / CKKS |
+| Support Vector Machine | Microsoft SEAL / CKKS |
+| K-Nearest Neighbors | Microsoft SEAL / CKKS |
+| Gaussian Naive Bayes | Microsoft SEAL / CKKS |
 
-C++ motoru derlendikten sonra, ana dizine dönerek Python orkestrasyon betiğini çalıştırabilirsiniz:
+## Cryptographic Configuration
+
+| Parameter | Value |
+|---|---|
+| Encryption Scheme | CKKS |
+| Polynomial Modulus Degree | 8192 |
+| Coefficient Modulus Bits | 60, 40, 40, 60 |
+| Scaling Factor | 2^40 |
+| Cryptographic Library | Microsoft SEAL 4.1 |
+| Programming Standard | C++17 |
+
+## Technologies
+
+- Python
+- C++17
+- Microsoft SEAL
+- Homomorphic Encryption
+- CKKS
+- Scikit-learn
+- NumPy
+- Pandas
+- CMake
+
+## Repository Structure
+
+```text
+PPML/
+├── datasets/
+│   └── synthetic_data.csv
+├── seal_engine/
+│   ├── include/
+│   ├── src/
+│   │   ├── classifiers/
+│   │   ├── secure_ops/
+│   │   └── main.cpp
+│   └── CMakeLists.txt
+├── transfer_data/
+├── train_and_orchestrate.py
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
+
+## Installation and Usage
+
+### Prerequisites
+
+- Python 3.8 or later
+- C++17-compatible compiler
+- CMake 3.14 or later
+- Microsoft SEAL 4.1
+
+### Install Python Dependencies
 
 ```bash
-cd ..
+python -m pip install -r requirements.txt
+```
+
+### Build the C++ Engine
+
+The current CMake configuration expects Microsoft SEAL to be installed in a directory named `seal_install` alongside the repository.
+
+From the repository root:
+
+```bash
+cmake -S seal_engine -B seal_engine/build
+cmake --build seal_engine/build --parallel
+```
+
+### Run the Framework
+
+```bash
 python train_and_orchestrate.py
 ```
 
-Bu komutu çalıştırdığınızda şu işlemler sırasıyla gerçekleşecektir:
-1. `datasets/` klasörü içine sentetik bir veri seti oluşturulur.
-2. Veriler eğitim (train) ve test (test) olarak ayrılıp standartlaştırılır.
-3. Python üzerinden **Logistic Regression** ve **SVM** modelleri eğitilir.
-4. Test verileri ve model ağırlıkları `transfer_data/` klasörüne CSV formatında kaydedilir.
-5. Python betiği, arkaplanda `seal_inference` (C++ motoru) programını çağırır.
-6. C++ motoru SEAL kütüphanesini kullanarak verileri **şifreler**, şifreli veriler üzerinden modelleri çalıştırır ve şifreli sonucu çözerek tahminleri tekrar Python'a iletir.
-7. Son olarak, şifreli verilerle yapılmış olan tahminlerin doğruluğu (accuracy) Python tarafında hesaplanarak ekrana yazdırılır.
+The framework trains machine learning models, exports model parameters, invokes the C++ inference engine and evaluates classification accuracy.
 
-## 📁 Proje Yapısı
+## Research Scope and Limitations
 
-- `train_and_orchestrate.py`: Model eğitimi, veri yönetimi ve C++ motorunun tetiklenmesini sağlayan ana Python betiği.
-- `seal_engine/`: Tam Homomorfik Şifreleme işlemlerini gerçekleştiren C++ projesinin bulunduğu dizin.
-  - `src/`: C++ kaynak kodları (main, classifiers, secure ops).
-  - `include/`: C++ başlık dosyaları (header).
-  - `CMakeLists.txt`: C++ projesi derleme ayarları.
-- `datasets/`: Eğitim ve test veri setlerinin saklandığı klasör.
-- `transfer_data/`: Python ile C++ arasındaki iletişimi sağlayan ara dosyaların (ağırlıklar, test verileri) bulunduğu klasör.
+The collaborative graduation thesis investigated privacy-preserving network intrusion detection using the UNSW-NB15 dataset.
 
-## 💡 Teknik Detaylar
+This repository uses synthetic data and a separate CKKS parameter configuration. Results obtained in the graduation thesis should not be interpreted as benchmark results of this implementation.
 
-- **Şifreleme Şeması:** Microsoft SEAL'in CKKS (Cheon-Kim-Kim-Song) şeması kullanılmıştır. CKKS şeması ondalıklı sayılarla (floating-point) aritmetik işlemler yapılabilmesini sağlar, bu da onu Makine Öğrenmesi algoritmaları için ideal kılar.
-- **Güvenlik Seviyesi:** Polinom modül derecesi (Poly Modulus Degree) $N = 8192$ olarak seçilmiş ve ölçekleme gücü $2^{40}$ olarak ayarlanmıştır. Bu parametreler, veri güvenliği ile işlem hızı arasında optimal bir denge sunar.
+The current implementation is a local research prototype. Training, intermediate CSV storage, encryption and decryption occur locally. It does not implement a distributed client-cloud security architecture or bootstrapping.
 
----
-*Bu proje, makine öğrenmesi süreçlerinde veri gizliliğini donanımsal ya da güvenilir üçüncü partilere (Trusted Third Parties) ihtiyaç duymadan, saf matematiksel yöntemlerle (Homomorfik Şifreleme) nasıl koruyabileceğimizi göstermektedir.*
+This project is intended for academic research and educational purposes rather than production deployment.
+
+## Author
+
+**Ömer Demirtaş**
+
+Software Engineer | MSc Student | Cybersecurity & Applied Cryptography
+
+[LinkedIn](https://www.linkedin.com/in/ömer-demirtaş/) | [GitHub](https://github.com/SEdemirtas)
